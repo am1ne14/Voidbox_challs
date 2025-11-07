@@ -17,10 +17,12 @@ $(TARGET): $(OBJECTS)
 %.o: %.c
 	$(CC) $(CFLAGS) -c $< -o $@
 
+
 # Clean build files
 clean:
 	rm -f $(SRCDIR)/*.o $(TARGET)
 
+re: clean all
 # Install SDL2 dependencies (Ubuntu/Debian)
 install-deps:
 	sudo apt-get update

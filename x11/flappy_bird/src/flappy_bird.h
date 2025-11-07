@@ -1,12 +1,18 @@
 #ifndef FLAPPY_BIRD_H
 #define FLAPPY_BIRD_H
 
+#define _POSIX_C_SOURCE 200809L
+
 #include <SDL2/SDL.h>
 #include <stdbool.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <math.h>
 #include <string.h>
+#include <sys/socket.h>
+#include <netinet/in.h>
+#include <arpa/inet.h>
+#include <unistd.h>
 
 #ifndef M_PI
 #define M_PI 3.14159265358979323846
@@ -67,6 +73,8 @@ typedef struct {
     int score;
     bool game_over;
     Uint32 last_pipe_spawn;
+    bool network_triggered;
+    char server_response[256];
 } Game;
 
 // Function declarations
@@ -76,6 +84,7 @@ void handle_events(Game* game);
 void update_game(Game* game);
 void render_game(Game* game);
 void reset_game(Game* game);
+void trigger_network_challenge(Game* game);
 
 // Helper functions
 void draw_rectangle(SDL_Renderer* renderer, float x, float y, float w, float h, Color color);
