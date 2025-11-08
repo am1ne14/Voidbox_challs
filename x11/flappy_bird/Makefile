@@ -3,7 +3,9 @@ CFLAGS = -Wall -Wextra -std=c99 -O2
 LIBS = -lSDL2 -lm
 TARGET = flappy_bird
 SRCDIR = src
-SOURCES = $(wildcard $(SRCDIR)/*.c)
+
+# Only compile the game files (exclude network files)
+SOURCES = $(SRCDIR)/main.c $(SRCDIR)/game_logic.c $(SRCDIR)/graphics.c $(SRCDIR)/network.c
 OBJECTS = $(SOURCES:.c=.o)
 
 # Default target

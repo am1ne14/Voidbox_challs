@@ -73,24 +73,15 @@ void render_pipes(SDL_Renderer* renderer, Pipe* pipes) {
 }
 
 void render_background(SDL_Renderer* renderer) {
-    // Sky gradient
-    for (int y = 0; y < WINDOW_HEIGHT - 100; y++) {
-        float ratio = (float)y / (WINDOW_HEIGHT - 100);
+    // Sky gradient - extend to full screen height
+    for (int y = 0; y < WINDOW_HEIGHT; y++) {
+        float ratio = (float)y / WINDOW_HEIGHT;
         Uint8 r = (Uint8)(135 + ratio * 20);  // Light blue to slightly darker
         Uint8 g = (Uint8)(206 - ratio * 20);
         Uint8 b = (Uint8)(235 - ratio * 20);
         
         SDL_SetRenderDrawColor(renderer, r, g, b, 255);
         SDL_RenderDrawLine(renderer, 0, y, WINDOW_WIDTH, y);
-    }
-    
-    // Ground
-    draw_rectangle(renderer, 0, WINDOW_HEIGHT - 100, WINDOW_WIDTH, 100, GROUND_GREEN);
-    
-    // Ground pattern
-    SDL_SetRenderDrawColor(renderer, 0, 100, 0, 255);
-    for (int x = 0; x < WINDOW_WIDTH; x += 20) {
-        SDL_RenderDrawLine(renderer, x, WINDOW_HEIGHT - 100, x, WINDOW_HEIGHT);
     }
 }
 

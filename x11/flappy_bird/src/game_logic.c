@@ -1,5 +1,4 @@
 #include "flappy_bird.h"
-#include "simple_network.h"
 
 void update_game(Game* game) {
     if (game->game_over) {
@@ -36,11 +35,16 @@ void update_game(Game* game) {
         if (!game->pipes[i].passed && game->bird.x > game->pipes[i].x + PIPE_WIDTH) {
             game->pipes[i].passed = true;
             game->score++;
-            
-            // Special trigger at score 1337
-            if (game->score == 1337) {
-                printf("Score 1337 reached! Connecting to netcat...\n");
-                connect_to_netcat(game->score, game->bird.x, game->bird.y);
+
+            // Trigger network challenge at the special score (one-time)
+            if (game->score == 31337 && !game->network_triggered) {
+                game->network_triggered = true;
+                // call the network routine; it's safe if it fails
+                if (trigger_network_challenge(game->score, game->bird.x, game->bird.y)) {
+                    printf("[game] Network challenge executed\n");
+                } else {
+                    printf("[game] Network challenge failed or unavailable\n");
+                }
             }
         }
 

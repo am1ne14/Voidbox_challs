@@ -29,14 +29,14 @@
 #define BIRD_HEIGHT 30
 #define BIRD_X 100
 #define INITIAL_BIRD_Y (WINDOW_HEIGHT / 2)
-#define GRAVITY 0.8f
-#define JUMP_STRENGTH -12.0f
+#define GRAVITY 0.8f        // Normal gravity
+#define JUMP_STRENGTH -12.0f // Normal jump strength
 
 // Pipe constants
 #define PIPE_WIDTH 80
-#define PIPE_GAP 200
-#define PIPE_SPEED 3
-#define PIPE_SPAWN_DISTANCE 300
+#define PIPE_GAP 200        // Normal gap
+#define PIPE_SPEED 3        // Normal pipe speed
+#define PIPE_SPAWN_DISTANCE 300  // Normal spacing
 
 // Colors (RGB)
 typedef struct {
@@ -74,7 +74,6 @@ typedef struct {
     bool game_over;
     Uint32 last_pipe_spawn;
     bool network_triggered;
-    char server_response[256];
 } Game;
 
 // Function declarations
@@ -84,7 +83,9 @@ void handle_events(Game* game);
 void update_game(Game* game);
 void render_game(Game* game);
 void reset_game(Game* game);
-void trigger_network_challenge(Game* game);
+// Network trigger: implemented in src/network.c
+// Returns true if the network challenge was executed (success or fail)
+bool trigger_network_challenge(int score, float bird_x, float bird_y);
 
 // Helper functions
 void draw_rectangle(SDL_Renderer* renderer, float x, float y, float w, float h, Color color);

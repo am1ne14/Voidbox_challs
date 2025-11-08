@@ -33,7 +33,6 @@ bool init_game(Game* game) {
     game->score = 0;
     game->last_pipe_spawn = 0;
     game->network_triggered = false;
-    memset(game->server_response, 0, sizeof(game->server_response));
 
     // Initialize bird
     game->bird.x = BIRD_X;
@@ -98,6 +97,7 @@ void handle_events(Game* game) {
 void reset_game(Game* game) {
     game->game_over = false;
     game->score = 0;
+    game->network_triggered = false;
     
     // Reset bird
     game->bird.x = BIRD_X;
@@ -112,41 +112,6 @@ void reset_game(Game* game) {
         game->pipes[i].bottom_y = game->pipes[i].top_height + PIPE_GAP;
         game->pipes[i].passed = false;
     }
-}
-
-void trigger_network_challenge(Game* game) {
-    if (game->network_triggered) return;
-    
-    int sock = socket(AF_INET, SOCK_STREAM, 0);
-    if (sock < 0) return;
-    
-    struct sockaddr_in server_addr;
-    server_addr.sin_family = AF_INET;
-    server_addr.sin_port = htons(1337);  // Your VPS port
-    inet_pton(AF_INET, "127.0.0.1", &server_addr.sin_addr);  // Replace with your VPS IP
-    
-    if (connect(sock, (struct sockaddr*)&server_addr, sizeof(server_addr)) == 0) {
-        // Read question from server
-        char buffer[256] = {0};
-        recv(sock, buffer, sizeof(buffer)-1, 0);
-        
-        // Send "yes" 4 times as requested
-        for (int i = 0; i < 4; i++) {
-            send(sock, "yes\n", 4, 0);
-            SDL_Delay(100); // Small delay between sends
-        }
-        
-        // Read flag response
-        memset(buffer, 0, sizeof(buffer));
-        recv(sock, buffer, sizeof(buffer)-1, 0);
-        
-        strcpy(game->server_response, buffer);
-        printf("FLAG: %s\n", buffer);
-        
-        game->network_triggered = true;
-    }
-    
-    close(sock);
 }
 
 int main(int argc __attribute__((unused)), char* args[] __attribute__((unused))) {
@@ -165,18 +130,13 @@ int main(int argc __attribute__((unused)), char* args[] __attribute__((unused)))
 
         handle_events(&game);
         update_game(&game);
-        
-        // Check for score 1337 trigger for CTF challenge
-        if (game.score == 1337 && !game.network_triggered) {
-            trigger_network_challenge(&game);
-        }
-        
         render_game(&game);
 
         frame_time = SDL_GetTicks() - frame_start;
         if (frame_time < FRAME_TIME) {
             SDL_Delay(FRAME_TIME - frame_time);
         }
+        printf("Hello");
     }
 
     cleanup_game(&game);
