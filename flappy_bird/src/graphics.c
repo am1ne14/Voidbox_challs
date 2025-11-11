@@ -19,10 +19,7 @@ void draw_circle(SDL_Renderer* renderer, float x, float y, float radius, Color c
 }
 
 void render_bird(SDL_Renderer* renderer, Bird* bird) {
-    // Bird body (yellow circle)
     draw_circle(renderer, bird->x + BIRD_WIDTH/2, bird->y + BIRD_HEIGHT/2, BIRD_WIDTH/2 - 2, BIRD_YELLOW);
-    
-    // Bird outline
     SDL_SetRenderDrawColor(renderer, 0, 0, 0, 255);
     for (int angle = 0; angle < 360; angle += 10) {
         float rad = angle * M_PI / 180.0f;
@@ -30,13 +27,9 @@ void render_bird(SDL_Renderer* renderer, Bird* bird) {
         int outline_y = (int)(bird->y + BIRD_HEIGHT/2 + sin(rad) * (BIRD_WIDTH/2 - 1));
         SDL_RenderDrawPoint(renderer, outline_x, outline_y);
     }
-    
-    // Bird eye
     draw_circle(renderer, bird->x + BIRD_WIDTH/2 + 5, bird->y + BIRD_HEIGHT/2 - 3, 3, WHITE);
     draw_circle(renderer, bird->x + BIRD_WIDTH/2 + 6, bird->y + BIRD_HEIGHT/2 - 3, 1, BLACK);
-    
-    // Bird beak
-    SDL_SetRenderDrawColor(renderer, 255, 165, 0, 255); // Orange
+    SDL_SetRenderDrawColor(renderer, 255, 165, 0, 255);
     SDL_Point beak_points[] = {
         {(int)(bird->x + BIRD_WIDTH - 2), (int)(bird->y + BIRD_HEIGHT/2)},
         {(int)(bird->x + BIRD_WIDTH + 8), (int)(bird->y + BIRD_HEIGHT/2 - 2)},
@@ -46,47 +39,36 @@ void render_bird(SDL_Renderer* renderer, Bird* bird) {
 }
 
 void render_pipes(SDL_Renderer* renderer, Pipe* pipes) {
-    for (int i = 0; i < 3; i++) {
-        // Top pipe
+    for (int i = 0; i < 3; i++)
+    {
         draw_rectangle(renderer, pipes[i].x, 0, PIPE_WIDTH, pipes[i].top_height, PIPE_GREEN);
-        
-        // Bottom pipe
-        draw_rectangle(renderer, pipes[i].x, pipes[i].bottom_y, PIPE_WIDTH, 
-                      WINDOW_HEIGHT - pipes[i].bottom_y, PIPE_GREEN);
-        
-        // Pipe caps (slightly wider)
+
+        draw_rectangle(renderer, pipes[i].x, pipes[i].bottom_y, PIPE_WIDTH, WINDOW_HEIGHT - pipes[i].bottom_y, PIPE_GREEN);
         draw_rectangle(renderer, pipes[i].x - 5, pipes[i].top_height - 20, PIPE_WIDTH + 10, 20, PIPE_GREEN);
         draw_rectangle(renderer, pipes[i].x - 5, pipes[i].bottom_y, PIPE_WIDTH + 10, 20, PIPE_GREEN);
-        
-        // Pipe outlines
-        SDL_SetRenderDrawColor(renderer, 0, 100, 0, 255); // Dark green
-        
-        // Top pipe outline
+        SDL_SetRenderDrawColor(renderer, 0, 100, 0, 255);
         SDL_Rect top_outline = {(int)pipes[i].x, 0, PIPE_WIDTH, (int)pipes[i].top_height};
         SDL_RenderDrawRect(renderer, &top_outline);
-        
-        // Bottom pipe outline
         SDL_Rect bottom_outline = {(int)pipes[i].x, (int)pipes[i].bottom_y, PIPE_WIDTH, 
                                   WINDOW_HEIGHT - (int)pipes[i].bottom_y};
         SDL_RenderDrawRect(renderer, &bottom_outline);
     }
 }
 
-void render_background(SDL_Renderer* renderer) {
-    // Sky gradient - extend to full screen height
+void render_background(SDL_Renderer* renderer)
+{
     for (int y = 0; y < WINDOW_HEIGHT; y++) {
         float ratio = (float)y / WINDOW_HEIGHT;
-        Uint8 r = (Uint8)(135 + ratio * 20);  // Light blue to slightly darker
+        Uint8 r = (Uint8)(135 + ratio * 20);
         Uint8 g = (Uint8)(206 - ratio * 20);
         Uint8 b = (Uint8)(235 - ratio * 20);
-        
         SDL_SetRenderDrawColor(renderer, r, g, b, 255);
         SDL_RenderDrawLine(renderer, 0, y, WINDOW_WIDTH, y);
     }
 }
 
-void render_score(SDL_Renderer* renderer, int score) {
-    // Simple score rendering using rectangles to form digits
+void render_score(SDL_Renderer* renderer, int score)
+{
     char score_str[16];
     sprintf(score_str, "%d", score);
     
@@ -99,7 +81,7 @@ void render_score(SDL_Renderer* renderer, int score) {
         int digit = score_str[i] - '0';
         int x = start_x + (int)i * (digit_width + 5);
         
-        // Draw digit using simple rectangles (basic 7-segment style)
+        // Draw digit 7-segment style
         SDL_SetRenderDrawColor(renderer, 255, 255, 255, 255);
         
         switch (digit) {
@@ -167,63 +149,40 @@ void render_score(SDL_Renderer* renderer, int score) {
 }
 
 void render_game_over(SDL_Renderer* renderer) {
-    // Semi-transparent overlay
     SDL_SetRenderDrawBlendMode(renderer, SDL_BLENDMODE_BLEND);
     SDL_SetRenderDrawColor(renderer, 0, 0, 0, 128);
     SDL_Rect overlay = {0, 0, WINDOW_WIDTH, WINDOW_HEIGHT};
     SDL_RenderFillRect(renderer, &overlay);
-    
-    // Game Over text (simple rectangle representation)
     SDL_SetRenderDrawColor(renderer, 255, 255, 255, 255);
-    
-    // "GAME OVER" text area
     int text_width = 300;
     int text_height = 60;
     int text_x = (WINDOW_WIDTH - text_width) / 2;
-    int text_y = WINDOW_HEIGHT / 2 - 50;
-    
+    int text_y = WINDOW_HEIGHT / 2 - 50;    
     SDL_Rect text_bg = {text_x - 10, text_y - 10, text_width + 20, text_height + 20};
     SDL_RenderDrawRect(renderer, &text_bg);
-    
-    // Simple "GAME OVER" representation
     for (int i = 0; i < 5; i++) {
         SDL_RenderDrawLine(renderer, text_x + i * 15, text_y + 10, text_x + i * 15 + 10, text_y + 10);
         SDL_RenderDrawLine(renderer, text_x + i * 15, text_y + 30, text_x + i * 15 + 10, text_y + 30);
     }
-    
-    // "Press SPACE to restart" text
     int restart_y = text_y + 80;
     for (int i = 0; i < 3; i++) {
         SDL_RenderDrawLine(renderer, text_x + i * 20, restart_y, text_x + i * 20 + 15, restart_y);
     }
-    
     SDL_SetRenderDrawBlendMode(renderer, SDL_BLENDMODE_NONE);
 }
 
-void render_game(Game* game) {
-    // Clear screen
-    SDL_SetRenderDrawColor(game->renderer, 135, 206, 235, 255); // Sky blue
+void render_game(Game* game)
+{
+    SDL_SetRenderDrawColor(game->renderer, 135, 206, 235, 255);
     SDL_RenderClear(game->renderer);
-    
-    // Render background
     render_background(game->renderer);
-    
-    // Render pipes
     render_pipes(game->renderer, game->pipes);
-    
-    // Render bird
     if (game->bird.is_alive || !game->game_over) {
         render_bird(game->renderer, &game->bird);
     }
-    
-    // Render score
     render_score(game->renderer, game->score);
-    
-    // Render game over screen
     if (game->game_over) {
         render_game_over(game->renderer);
     }
-    
-    // Present the frame
     SDL_RenderPresent(game->renderer);
 }

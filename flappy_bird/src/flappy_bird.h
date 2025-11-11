@@ -1,19 +1,3 @@
-/*
- * ==================================================================
- * FLAPPY BIRD CTF - MAIN HEADER FILE
- * ==================================================================
- * 
- * This header file contains all necessary includes, constants,
- * data structures, and function declarations for the Flappy Bird CTF.
- * 
- * When players reach level 5, the network challenge activates and
- * connects to the remote server for challenge-response protocol.
- * 
- * Author: CTF Team
- * Version: 1.0
- * ==================================================================
- */
-
 #ifndef FLAPPY_BIRD_H
 #define FLAPPY_BIRD_H
 

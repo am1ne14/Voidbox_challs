@@ -198,8 +198,7 @@ class FlappyBirdCTFServer:
             
             if all_rounds_successful:
                 # Success: send flag
-                success_msg = f"SUCCESS! Congratulations!\\n\\nYour flag is: {self.flag}\\n\\n" \
-                             f"🎉 You have successfully completed the Flappy Bird CTF challenge! 🎉\\n"
+                success_msg = f"\\n\\n\\nSUCCESS! \\nHere is your Flag :{self.flag}\\n\n\\n"
                 
                 client_socket.send(success_msg.encode('utf-8'))
                 

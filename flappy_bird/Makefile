@@ -4,27 +4,35 @@ LIBS = -lSDL2 -lm
 TARGET = flappy_bird
 SRCDIR = src
 
-# Only compile the game files (exclude network files)
+CTF_CFLAGS = -O3 -fomit-frame-pointer -ffunction-sections -fdata-sections -DNDEBUG -DCTF_BUILD
+CTF_LDFLAGS = -Wl,--gc-sections -Wl,--strip-all -s
+
 SOURCES = $(SRCDIR)/main.c $(SRCDIR)/game_logic.c $(SRCDIR)/graphics.c $(SRCDIR)/network.c
 OBJECTS = $(SOURCES:.c=.o)
 
-# Default target
 all: $(TARGET)
 
-# Build the executable
 $(TARGET): $(OBJECTS)
 	$(CC) $(OBJECTS) -o $(TARGET) $(LIBS)
 
-# Compile source files
+ctf: CFLAGS = $(CTF_CFLAGS)
+ctf: $(OBJECTS)
+	$(CC) $(OBJECTS) -o $(TARGET) $(LIBS) $(CTF_LDFLAGS)
+	@echo "CTF build complete - binary is stripped and hardened"
+	@echo "Size: $(shell du -h $(TARGET) | cut -f1)"
+	@echo "Symbols: $(shell nm $(TARGET) 2>/dev/null | wc -l || echo 0) remaining"
+
 %.o: %.c
 	$(CC) $(CFLAGS) -c $< -o $@
 
 
-# Clean build files
 clean:
 	rm -f $(SRCDIR)/*.o $(TARGET)
 
 re: clean all
+
+re-ctf: clean ctf
+
 # Install SDL2 dependencies (Ubuntu/Debian)
 install-deps:
 	sudo apt-get update
@@ -38,20 +46,15 @@ install-deps-fedora:
 install-deps-arch:
 	sudo pacman -S sdl2
 
-# Run the game
 run: $(TARGET)
 	./$(TARGET)
 
-# Debug build
 debug: CFLAGS += -g -DDEBUG
 debug: $(TARGET)
 
-# Debug build
-debug: CFLAGS += -g -DDEBUG
-debug: $(TARGET)
-
-# Check for memory leaks (requires valgrind)
 valgrind: debug
 	valgrind --leak-check=full --show-leak-kinds=all ./$(TARGET)
 
-.PHONY: all clean install-deps install-deps-fedora install-deps-arch run debug valgrind
+deploy-ctf: clean ctf
+
+.PHONY: all clean re re-ctf install-deps install-deps-fedora install-deps-arch run debug valgrind ctf deploy-ctf
