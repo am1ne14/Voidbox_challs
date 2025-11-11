@@ -1,13 +1,5 @@
 #!/usr/bin/env python3
 """
-==================================================================
-FLAPPY BIRD CTF - CHALLENGE SERVER
-==================================================================
-
-This server implements the network challenge component for the Flappy Bird CTF.
-When players reach level 5, their game clients connect to this server to
-complete a cryptographic challenge-response protocol.
-
 PROTOCOL OVERVIEW:
 1. Client connects via TCP to port 1337
 2. Server sends 3 sequential challenges
@@ -18,21 +10,6 @@ CHALLENGE ALGORITHMS:
 - Round 1: (challenge * 0x1337) XOR 0xDEADBEEF
 - Round 2: rotate_left(challenge, 5) + 0xCAFEBABE
 - Round 3: (challenge XOR 0x31337) + complex mixing operations
-
-SECURITY FEATURES:
-- Multi-round authentication prevents simple replay attacks
-- Different algorithms per round increase complexity
-- Randomized challenges prevent pre-computation
-- Detailed logging for monitoring and forensics
-
-DEPLOYMENT:
-- Run on VPS with public IP address
-- Ensure port 1337 is open in firewall
-- Monitor logs for connection attempts and success/failure rates
-
-Author: CTF Team
-Version: 1.0
-==================================================================
 """
 
 import socket
@@ -44,15 +21,12 @@ import sys
 import signal
 from datetime import datetime
 
-# ================================================================
-# CONFIGURATION CONSTANTS  
-# ================================================================
 
 # Server configuration
 DEFAULT_HOST = '0.0.0.0'          # Listen on all interfaces
 DEFAULT_PORT = 1337                # CTF challenge port
 MAX_CONNECTIONS = 50               # Maximum concurrent connections
-CONNECTION_TIMEOUT = 60            # Timeout for client connections (seconds)
+CONNECTION_TIMEOUT = 10            # Timeout for client connections (seconds)
 
 # Protocol configuration
 PROTOCOL_ROUNDS = 3                # Number of challenge-response rounds
@@ -67,12 +41,7 @@ ROUND3_INITIAL_XOR = 0x31337
 ROUND3_MIXING_ITERATIONS = 16
 ROUND3_MIXING_CONSTANT = 0xA5A5A5A5
 
-# CTF flag (customize this for your CTF)
 CTF_FLAG = "VOIDB0X{fl4ppy_m4st3r_l3v3l_5_4ch13v3d}"
-
-# ================================================================
-# MAIN SERVER CLASS
-# ================================================================
 
 class FlappyBirdCTFServer:
     """
