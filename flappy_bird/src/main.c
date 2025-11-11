@@ -136,7 +136,6 @@ int main(int argc __attribute__((unused)), char* args[] __attribute__((unused)))
         if (frame_time < FRAME_TIME) {
             SDL_Delay(FRAME_TIME - frame_time);
         }
-        printf("Hello");
     }
 
     cleanup_game(&game);
