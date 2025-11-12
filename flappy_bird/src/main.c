@@ -4,7 +4,7 @@ bool init_game(Game* game) {
     if (SDL_Init(SDL_INIT_VIDEO) < 0) {
         return false;
     }
-    game->window = SDL_CreateWindow("Flappy Bird",
+    game->window = SDL_CreateWindow("Game",
                                    SDL_WINDOWPOS_UNDEFINED,
                                    SDL_WINDOWPOS_UNDEFINED,
                                    WINDOW_WIDTH,

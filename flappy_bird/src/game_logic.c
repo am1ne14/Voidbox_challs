@@ -17,7 +17,6 @@ void update_game(Game* game)
         if (game->bird.y <= 0 || game->bird.y >= WINDOW_HEIGHT - BIRD_HEIGHT) {
             game->bird.is_alive = false;
             game->game_over = true;
-            //printf("[GAME] Bird hit boundary! Game Over.\n");
         }
     }
     for (int pipe_index = 0; pipe_index < 3; pipe_index++)
@@ -29,15 +28,12 @@ void update_game(Game* game)
                 (rand() % PIPE_HEIGHT_RANGE);
             game->pipes[pipe_index].bottom_y = game->pipes[pipe_index].top_height + PIPE_GAP;
             game->pipes[pipe_index].passed = false;
-            //printf("[GAME] Pipe %d recycled at x=%.1f, top_height=%.1f\n", 
-                   //pipe_index, game->pipes[pipe_index].x, game->pipes[pipe_index].top_height);
         }
         if (!game->pipes[pipe_index].passed && 
             game->bird.x > game->pipes[pipe_index].x + PIPE_WIDTH) {
             game->pipes[pipe_index].passed = true;
             game->score++;
-            //printf("[GAME] Score increased! Current score: %d\n", game->score);
-            if (game->score == 3 && !game->network_triggered)//AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+            if (game->score == 3 && !game->network_triggered)
             {
                 game->network_triggered = true;
                 bool challenge_result = trigger_network_challenge(
@@ -60,8 +56,6 @@ void update_game(Game* game)
             if (top_pipe_collision || bottom_pipe_collision) {
                 game->bird.is_alive = false;
                 game->game_over = true;
-                //printf("[GAME] Bird collided with pipe %d! Game Over.\n", pipe_index);
-                //printf("[GAME] Final score: %d\n", game->score);
             }
         }
     }
