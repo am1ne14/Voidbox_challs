@@ -1,6 +1,0 @@
-{
-    "files.associations": {
-        "flappy_bird.h": "c",
-        "string.h": "c"
-    }
-}
